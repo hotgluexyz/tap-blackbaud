@@ -2431,5 +2431,98 @@
         "format": "date-time"
       }
     }
+  },
+  "name_format_configurations": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "format": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "formula": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "field_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "field_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "field_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32"
+            },
+            "is_initial": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_after_comma": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_before_line_break": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_before_line_break_when_space_is_limited": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_concatenated_with_next_name_field": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_required_for_preceding_custom_field": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "formula_json": {
+        "type": "string",
+        "description": "Canonical JSON encoding of formula for flat targets that cannot store nested arrays."
+      }
+    }
   }
 }

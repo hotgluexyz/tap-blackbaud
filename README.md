@@ -54,6 +54,7 @@ accepted for existing configurations but is unnecessary for refresh-token grants
 | `list_ids` | Optional string array selecting constituent lists. Omitted means enumerate all available lists; `[]` means none. |
 | `constituent_ids` | Optional string array. Reads constituents by ID, scopes addresses/phones and constituent custom fields; filters gift lists when `gift_ids` is absent. |
 | `gift_ids` | Optional string array. Reads gifts and their custom fields by ID. Overrides the gift-list constituent filter. |
+| `include_formula` | Optional boolean, default `true`. Includes each name format configuration's `formula` in `name_format_configurations`. |
 
 Empty ID arrays never turn into an unfiltered export for their associated streams.
 ID filters do not scope unrelated reference streams or educations. Explicit
@@ -85,6 +86,7 @@ and retain server continuation tokens, including stable-sort tokens.
 | `funds` | Full-table | Active funds, matching BetterWorld's requested filter. |
 | `appeals` | Full-table | Includes inactive appeals. |
 | `packages` | Full-table | Includes inactive packages, fetched globally without appeal fan-out. |
+| `name_format_configurations` | Full-table | All name format configurations, including `formula`. |
 
 All selected list pages follow `next_link`. Reference endpoints without documented
 pagination parameters receive no invented `limit`/`offset` arguments. Continuation

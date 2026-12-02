@@ -307,7 +307,7 @@ class NameFormatConfigurationsStream(BlackbaudStream):
     def get_url_params(self, context, next_page_token):
         params = super().get_url_params(context, next_page_token)
         params["include_formula"] = str(
-            self.config.get("include_formula", True)
+            self.config.get("include_formula", False)
         ).lower()
         return params
 

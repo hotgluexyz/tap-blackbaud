@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "tap-blackbaud"
-version = "0.0.5"
+version = "0.0.6"
 description = "`tap-blackbaud` is a Singer tap for Blackbaud, built with Hotglue's Singer SDK."
 authors = ["hotglue"]
 license = "Apache 2.0"

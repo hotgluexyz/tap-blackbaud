@@ -72,6 +72,7 @@ def test_discovery_is_local_and_exposes_native_schema(api):
         "funds",
         "appeals",
         "packages",
+        "name_format_configurations",
     }
     gift = streams["gifts"]["schema"]["properties"]
     assert "gift_splits" in gift and "payments" in gift and "linked_gifts" in gift

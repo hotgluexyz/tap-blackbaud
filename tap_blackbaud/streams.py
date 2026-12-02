@@ -299,6 +299,24 @@ class PackagesStream(BlackbaudStream):
     schema = SCHEMAS[name]
 
 
+class NameFormatConfigurationsStream(BlackbaudStream):
+    name = "name_format_configurations"
+    path = "/constituent/v1/nameformatconfigurations"
+    schema = SCHEMAS[name]
+
+    def get_url_params(self, context, next_page_token):
+        params = super().get_url_params(context, next_page_token)
+        params["include_formula"] = str(
+            self.config.get("include_formula", False)
+        ).lower()
+        return params
+
+    def post_process(self, row, context=None):
+        if "formula" in row:
+            row["formula_json"] = json.dumps(row["formula"], separators=(",", ":"))
+        return row
+
+
 STREAM_TYPES = [
     ConstituentListsStream,
     ConstituentsStream,
@@ -317,4 +335,5 @@ STREAM_TYPES = [
     FundsStream,
     AppealsStream,
     PackagesStream,
+    NameFormatConfigurationsStream,
 ]

@@ -2447,6 +2447,12 @@
           "null"
         ]
       },
+      "formatted_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "formula": {
         "type": [
           "array",

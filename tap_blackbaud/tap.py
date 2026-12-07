@@ -44,5 +44,4 @@ class TapBlackbaud(Tap):
         return [stream(tap=self) for stream in STREAM_TYPES]
 
 
-if __name__ == "__main__":
-    TapBlackbaud.cli()
+cli = TapBlackbaud.cli

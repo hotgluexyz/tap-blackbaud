@@ -46,6 +46,15 @@ class ConstituentsStream(BlackbaudStream):
         super().__init__(tap=tap, **kwargs)
         if (
             self.name == "constituents"
+            and self.config.get("include_constituent_custom_fields", False)
+        ):
+            self.schema = copy.deepcopy(self.schema)
+            self.schema["properties"]["custom_fields"] = {
+                "type": ["array", "null"],
+                "items": copy.deepcopy(SCHEMAS["constituent_custom_fields"]),
+            }
+        if (
+            self.name == "constituents"
             and self.config.get("constituent_ids") is not None
         ):
             self.replication_key = None
@@ -92,6 +101,24 @@ class ConstituentsStream(BlackbaudStream):
                     entry["amount"] = entry["amount"].get("value")
                 entries.append(entry)
             row["fundraiser_assignment_list"] = entries
+        catalog_entry = self._tap_input_catalog.get_stream(self.name) if self._tap_input_catalog else None
+        if (
+            self.name == "constituents"
+            and self.config.get("include_constituent_custom_fields", False)
+            and (
+                catalog_entry is None
+                or "custom_fields" in catalog_entry.schema.to_dict().get("properties", {})
+            )
+            and self.mask.get(("properties", "custom_fields"), self.mask[()])
+        ):
+            row["custom_fields"] = []
+            path = f"/constituent/v1/constituents/{quote(row['id'], safe='')}/customfields"
+            for custom_field in self.get_collection(path):
+                if "value" in custom_field:
+                    custom_field["value_json"] = json.dumps(
+                        custom_field["value"], separators=(",", ":")
+                    )
+                row["custom_fields"].append(custom_field)
         return row
 
 

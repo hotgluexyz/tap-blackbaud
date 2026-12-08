@@ -27,6 +27,9 @@ class TapBlackbaud(Tap):
         th.Property("gift_ids", th.ArrayType(th.StringType)),
         th.Property("include_formula", th.BooleanType, default=False),
         th.Property(
+            "include_constituent_custom_fields", th.BooleanType, default=False
+        ),
+        th.Property(
             "page_size",
             th.CustomType({"type": "integer", "minimum": 1, "maximum": 5000}),
             default=5000,

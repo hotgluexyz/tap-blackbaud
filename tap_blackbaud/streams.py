@@ -101,12 +101,15 @@ class ConstituentsStream(BlackbaudStream):
                     entry["amount"] = entry["amount"].get("value")
                 entries.append(entry)
             row["fundraiser_assignment_list"] = entries
-        custom_fields = self.metadata.get(("properties", "custom_fields"))
+        catalog_entry = self._tap_input_catalog.get_stream(self.name) if self._tap_input_catalog else None
         if (
             self.name == "constituents"
             and self.config.get("include_constituent_custom_fields", False)
-            and custom_fields
-            and self.mask[("properties", "custom_fields")]
+            and (
+                catalog_entry is None
+                or "custom_fields" in catalog_entry.schema.to_dict().get("properties", {})
+            )
+            and self.mask.get(("properties", "custom_fields"), self.mask[()])
         ):
             row["custom_fields"] = []
             path = f"/constituent/v1/constituents/{quote(row['id'], safe='')}/customfields"

@@ -1,7 +1,8 @@
 # tap-blackbaud
 
 Blackbaud SKY API v1 extraction using Hotglue's Singer SDK. Requires Python 3.10.
-Discovery is local: it does not refresh tokens or make API requests.
+Discovery is local unless `include_constituent_custom_fields` is enabled, which
+reads the constituent custom-field category details endpoint to build its schema.
 
 ## Installation and use
 
@@ -55,7 +56,7 @@ accepted for existing configurations but is unnecessary for refresh-token grants
 | `constituent_ids` | Optional string array. Reads constituents by ID, scopes addresses/phones and constituent custom fields; filters gift lists when `gift_ids` is absent. |
 | `gift_ids` | Optional string array. Reads gifts and their custom fields by ID. Overrides the gift-list constituent filter. |
 | `include_formula` | Optional boolean, default `false`. Includes each name format configuration's `formula` in `name_format_configurations`. |
-| `include_constituent_custom_fields` | Optional boolean, default `false`. Adds each constituent's paginated native custom-field records to the `constituents.custom_fields` array. Enable it with a refreshed catalog and reset the `constituents` state to backfill records already past the bookmark. |
+| `include_constituent_custom_fields` | Optional boolean, default `false`. Adds supported constituent custom-field categories as flat properties on `constituents`, and writes each constituent's values to those properties during sync. Refresh the catalog after enabling it. |
 
 Empty ID arrays never turn into an unfiltered export for their associated streams.
 ID filters do not scope unrelated reference streams or educations. Explicit
@@ -71,7 +72,7 @@ and retain server continuation tokens, including stable-sort tokens.
 | Stream | Replication | Notes |
 | --- | --- | --- |
 | `constituent_lists` | Full-table | All pages of constituent list metadata. |
-| `constituents` | Incremental; full-table with `constituent_ids` | Includes inactive/deceased constituents; native nested contact/fuzzy-date fields. Set `include_constituent_custom_fields` to add paginated custom fields. Explicit IDs fetch the fuller detail model. Blackbaud child-field edits do not update a constituent's `date_modified`, so use `constituent_custom_fields` for incremental custom-field changes or reset state for a refreshed embedded snapshot. |
+| `constituents` | Incremental; full-table with `constituent_ids` | Includes inactive/deceased constituents; native nested contact/fuzzy-date fields. Set `include_constituent_custom_fields` to discover and sync paginated custom-field values as flat properties. Explicit IDs fetch the fuller detail model. Blackbaud child-field edits do not update a constituent's `date_modified`, so use `constituent_custom_fields` for incremental custom-field changes or reset state for a refreshed snapshot. |
 | `constituents_by_list` | Full-table | Native constituent rows plus `list_id`; composite key `list_id, id` preserves membership in multiple lists. |
 | `educations` | Incremental | Education records, including nested dates and majors/minors. |
 | `addresses` | Incremental | Includes inactive addresses; optional constituent filter. |

@@ -101,9 +101,11 @@ class ConstituentsStream(BlackbaudStream):
                     entry["amount"] = entry["amount"].get("value")
                 entries.append(entry)
             row["fundraiser_assignment_list"] = entries
+        custom_fields = self.metadata.get(("properties", "custom_fields"))
         if (
             self.name == "constituents"
             and self.config.get("include_constituent_custom_fields", False)
+            and custom_fields
             and self.mask[("properties", "custom_fields")]
         ):
             row["custom_fields"] = []

@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from tap_blackbaud.client import BlackbaudStream
+from tap_blackbaud.custom_fields import CUSTOM_FIELD_PREFIX, flatten_custom_fields
 
 SCHEMAS = json.loads(Path(__file__).with_name("schemas.json").read_text())
 
@@ -46,18 +47,42 @@ class ConstituentsStream(BlackbaudStream):
         super().__init__(tap=tap, **kwargs)
         if (
             self.name == "constituents"
-            and self.config.get("include_constituent_custom_fields", False)
-        ):
-            self.schema = copy.deepcopy(self.schema)
-            self.schema["properties"]["custom_fields"] = {
-                "type": ["array", "null"],
-                "items": copy.deepcopy(SCHEMAS["constituent_custom_fields"]),
-            }
-        if (
-            self.name == "constituents"
             and self.config.get("constituent_ids") is not None
         ):
             self.replication_key = None
+
+    def apply_catalog(self, catalog):
+        super().apply_catalog(catalog)
+        if (
+            self.name == "constituents"
+            and self.config.get("include_constituent_custom_fields", False)
+            and self.config.get("constituent_ids") is not None
+        ):
+            self.replication_key = None
+            self.forced_replication_method = None
+        if (
+            self.name != "constituents"
+            or not self.config.get("include_constituent_custom_fields", False)
+        ):
+            return
+        catalog_entry = catalog.get_stream(self.name)
+        if not catalog_entry:
+            return
+        properties = catalog_entry.schema.to_dict().get("properties", {})
+        base_properties = SCHEMAS[self.name]["properties"]
+        self.schema = copy.deepcopy(SCHEMAS[self.name])
+        self.schema["properties"].update(
+            {
+                name: field_schema
+                for name, field_schema in properties.items()
+                if name not in base_properties
+                and not (
+                    name == "custom_fields"
+                    and "category"
+                    in field_schema.get("items", {}).get("properties", {})
+                )
+            }
+        )
 
     def get_url_params(self, context, next_page_token):
         params = {
@@ -101,25 +126,29 @@ class ConstituentsStream(BlackbaudStream):
                     entry["amount"] = entry["amount"].get("value")
                 entries.append(entry)
             row["fundraiser_assignment_list"] = entries
-        catalog_entry = self._tap_input_catalog.get_stream(self.name) if self._tap_input_catalog else None
-        if (
-            self.name == "constituents"
-            and self.config.get("include_constituent_custom_fields", False)
-            and (
-                catalog_entry is None
-                or "custom_fields" in catalog_entry.schema.to_dict().get("properties", {})
-            )
-            and self.mask.get(("properties", "custom_fields"), self.mask[()])
-        ):
-            row["custom_fields"] = []
+        custom_field_properties = {
+            name: field_schema
+            for name, field_schema in self.custom_field_properties.items()
+            if self.mask[("properties", name)]
+        }
+        if self.config.get("include_constituent_custom_fields", False) and custom_field_properties:
             path = f"/constituent/v1/constituents/{quote(row['id'], safe='')}/customfields"
-            for custom_field in self.get_collection(path):
-                if "value" in custom_field:
-                    custom_field["value_json"] = json.dumps(
-                        custom_field["value"], separators=(",", ":")
-                    )
-                row["custom_fields"].append(custom_field)
+            flatten_custom_fields(
+                row,
+                custom_field_properties,
+                self.get_collection(path),
+            )
         return row
+
+    @property
+    def custom_field_properties(self):
+        if self.name != "constituents":
+            return {}
+        return {
+            name: field_schema
+            for name, field_schema in self.schema["properties"].items()
+            if name.startswith(CUSTOM_FIELD_PREFIX)
+        }
 
 
 class ConstituentsByListStream(ConstituentsStream):

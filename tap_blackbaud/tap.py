@@ -4,7 +4,12 @@ from hotglue_singer_sdk import Tap
 from hotglue_singer_sdk import typing as th
 
 from tap_blackbaud.auth import BlackbaudAuthenticator
-from tap_blackbaud.streams import STREAM_TYPES
+from tap_blackbaud.custom_fields import extend_schema
+from tap_blackbaud.streams import (
+    ConstituentCustomFieldCategoriesStream,
+    ConstituentsStream,
+    STREAM_TYPES,
+)
 
 
 class TapBlackbaud(Tap):
@@ -41,7 +46,15 @@ class TapBlackbaud(Tap):
         return BlackbaudAuthenticator, "https://oauth2.sky.blackbaud.com/token"
 
     def discover_streams(self):
-        return [stream(tap=self) for stream in STREAM_TYPES]
+        streams = [stream(tap=self) for stream in STREAM_TYPES]
+        if not self.config.get("include_constituent_custom_fields", False):
+            return streams
+        categories = ConstituentCustomFieldCategoriesStream(tap=self).get_records(None)
+        constituents = next(
+            stream for stream in streams if isinstance(stream, ConstituentsStream)
+        )
+        constituents.schema = extend_schema(constituents.schema, categories)
+        return streams
 
 
 cli = TapBlackbaud.cli

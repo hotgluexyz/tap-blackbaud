@@ -2,6 +2,8 @@
 
 import copy
 
+CUSTOM_FIELD_PREFIX = "cf__"
+
 
 TYPE_SCHEMAS = {
     "Text": {"type": ["string", "null"]},
@@ -22,6 +24,10 @@ TYPE_SCHEMAS = {
 }
 
 
+def property_name(category):
+    return CUSTOM_FIELD_PREFIX + category
+
+
 def extend_schema(schema, categories):
     """Add one flat property for each non-conflicting custom-field category."""
     schema = copy.deepcopy(schema)
@@ -34,9 +40,11 @@ def extend_schema(schema, categories):
         if (
             not isinstance(name, str)
             or not name.strip()
-            or name in properties
             or not field_schema
         ):
+            continue
+        name = property_name(name)
+        if name in properties:
             continue
         if category.get("one_per_record") is False:
             field_schema = {"type": ["array", "null"], "items": field_schema}
@@ -51,7 +59,10 @@ def flatten_custom_fields(row, properties, custom_fields):
         if not isinstance(custom_field, dict):
             continue
         name = custom_field.get("category")
-        if not isinstance(name, str) or name not in properties:
+        if not isinstance(name, str):
+            continue
+        name = property_name(name)
+        if name not in properties:
             continue
         values.setdefault(name, []).append(custom_field.get("value"))
 

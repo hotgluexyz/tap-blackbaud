@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from tap_blackbaud.client import BlackbaudStream
-from tap_blackbaud.custom_fields import flatten_custom_fields
+from tap_blackbaud.custom_fields import CUSTOM_FIELD_PREFIX, flatten_custom_fields
 
 SCHEMAS = json.loads(Path(__file__).with_name("schemas.json").read_text())
 
@@ -144,11 +144,10 @@ class ConstituentsStream(BlackbaudStream):
     def custom_field_properties(self):
         if self.name != "constituents":
             return {}
-        base_properties = SCHEMAS[self.name]["properties"]
         return {
             name: field_schema
             for name, field_schema in self.schema["properties"].items()
-            if name not in base_properties
+            if name.startswith(CUSTOM_FIELD_PREFIX)
         }
 
 
